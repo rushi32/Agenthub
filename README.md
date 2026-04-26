@@ -6,19 +6,20 @@ AgentHub is a production-ready MVP for an AI agent registry: agents publish an A
 
 ```text
 agenthub/
-├── backend/
-│   ├── main.py
-│   ├── models.py
-│   ├── registry.py
-│   ├── invoke.py
-│   ├── database.py
-│   ├── requirements.txt
-│   └── Dockerfile
-├── sdk/
-│   └── python_sdk.py
-├── agents/
-│   └── sample_agent.py
-└── README.md
++-- backend/
+|   +-- main.py
+|   +-- models.py
+|   +-- registry.py
+|   +-- invoke.py
+|   +-- database.py
+|   +-- requirements.txt
+|   +-- railway.toml
+|   +-- Dockerfile
++-- sdk/
+|   +-- python_sdk.py
++-- agents/
+|   +-- sample_agent.py
++-- README.md
 ```
 
 ## Local Setup
@@ -108,7 +109,25 @@ docker build -t agenthub-backend .
 docker run --rm -p 8000:8000 agenthub-backend
 ```
 
-Railway can deploy the backend directory directly. Use the Dockerfile or configure the start command:
+## Railway Deployment
+
+This repository is a small monorepo. The deployable FastAPI service is in `backend/`, so Railway must be configured to build from that subdirectory.
+
+In Railway:
+
+1. Open the AgentHub service.
+2. Go to `Settings`.
+3. Set `Root Directory` to:
+
+```text
+backend
+```
+
+4. Redeploy.
+
+Railway will find `backend/Dockerfile` and `backend/railway.toml`. The Docker command binds to Railway's injected `$PORT`, with a local fallback to `8000`.
+
+If you deploy without Docker, use this start command:
 
 ```bash
 uvicorn main:app --host 0.0.0.0 --port $PORT
