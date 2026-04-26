@@ -7,6 +7,40 @@ from database import execute, get_connection
 from models import AgentCard, AgentRecord
 
 
+DEFAULT_AGENTS = [
+    {
+        "name": "resume.agent",
+        "description": "Builds resumes",
+        "endpoint": "http://agenthub.local/demo/resume.agent",
+        "skills": ["resume", "career", "document"],
+    },
+    {
+        "name": "email.agent",
+        "description": "Sends emails",
+        "endpoint": "http://agenthub.local/demo/email.agent",
+        "skills": ["email", "communication"],
+    },
+    {
+        "name": "summarizer.agent",
+        "description": "Summarizes text",
+        "endpoint": "http://agenthub.local/demo/summarizer.agent",
+        "skills": ["summary", "writing"],
+    },
+    {
+        "name": "scraper.agent",
+        "description": "Scrapes websites",
+        "endpoint": "http://agenthub.local/demo/scraper.agent",
+        "skills": ["scrape", "web"],
+    },
+    {
+        "name": "jobsearch.agent",
+        "description": "Finds jobs",
+        "endpoint": "http://agenthub.local/demo/jobsearch.agent",
+        "skills": ["jobs", "career"],
+    },
+]
+
+
 def _rating_for(name: str) -> tuple[float | None, int]:
     with get_connection() as conn:
         row = conn.execute(
@@ -47,6 +81,11 @@ def register_agent(card: AgentCard) -> AgentRecord:
     except sqlite3.Error as exc:
         raise HTTPException(status_code=500, detail=f"registry write failed: {exc}") from exc
     return resolve_agent(card.name)
+
+
+def seed_default_agents() -> None:
+    for agent in DEFAULT_AGENTS:
+        register_agent(AgentCard(**agent))
 
 
 def resolve_agent(name: str) -> AgentRecord:
