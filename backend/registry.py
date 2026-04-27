@@ -11,31 +11,31 @@ DEFAULT_AGENTS = [
     {
         "name": "resume.agent",
         "description": "Builds resumes",
-        "endpoint": "http://agenthub.local/demo/resume.agent",
+        "endpoint": "http://agentra.local/demo/resume.agent",
         "skills": ["resume", "career", "document"],
     },
     {
         "name": "email.agent",
         "description": "Sends emails",
-        "endpoint": "http://agenthub.local/demo/email.agent",
+        "endpoint": "http://agentra.local/demo/email.agent",
         "skills": ["email", "communication"],
     },
     {
         "name": "summarizer.agent",
         "description": "Summarizes text",
-        "endpoint": "http://agenthub.local/demo/summarizer.agent",
+        "endpoint": "http://agentra.local/demo/summarizer.agent",
         "skills": ["summary", "writing"],
     },
     {
         "name": "scraper.agent",
         "description": "Scrapes websites",
-        "endpoint": "http://agenthub.local/demo/scraper.agent",
+        "endpoint": "http://agentra.local/demo/scraper.agent",
         "skills": ["scrape", "web"],
     },
     {
         "name": "jobsearch.agent",
         "description": "Finds jobs",
-        "endpoint": "http://agenthub.local/demo/jobsearch.agent",
+        "endpoint": "http://agentra.local/demo/jobsearch.agent",
         "skills": ["jobs", "career"],
     },
 ]

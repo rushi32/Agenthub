@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field, HttpUrl, field_validator
 
 class AgentCard(BaseModel):
     name: str = Field(..., min_length=1, max_length=120, examples=["resume.agent"])
-    description: str = Field(..., min_length=1, max_length=1000)
+    description: str = Field("Registered AI agent", max_length=1000)
     endpoint: HttpUrl
     skills: list[str] = Field(..., min_length=1, examples=[["resume"]])
 

@@ -1,4 +1,6 @@
-from fastapi import FastAPI
+from typing import Any
+
+from fastapi import Body, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 
@@ -9,7 +11,7 @@ from registry import get_rating, rate_agent, register_agent, resolve_agent, sear
 
 
 app = FastAPI(
-    title="AgentHub",
+    title="Agentra",
     description="A registry, discovery, and invocation layer for AI agents.",
     version="0.1.0",
 )
@@ -37,7 +39,7 @@ async def home() -> str:
       <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>AgentHub</title>
+        <title>Agentra</title>
         <style>
           :root {
             color-scheme: light;
@@ -265,15 +267,15 @@ async def home() -> str:
           <div class="wrap">
             <div class="topline">
               <div>
-                <h1>DNS for AI Agents</h1>
-                <p class="subtitle">Register, discover, and invoke AI agents by name. Call agents like APIs using names like <strong>resume.agent</strong>.</p>
+                <h1>Agentra</h1>
+                <p class="subtitle"><strong>DNS for AI Agents.</strong> Register, discover, and call AI agents by name.</p>
                 <div class="examples" aria-label="Agent name examples">
                   <span class="chip">resume.agent</span>
                   <span class="chip">finance.agent</span>
                   <span class="chip">email.agent</span>
                 </div>
                 <div class="hero-actions">
-                  <button id="tryDemoBtn">Try Demo</button>
+                  <button id="tryDemoBtn">Try instantly</button>
                   <a class="button secondary" href="#usage">View API Usage</a>
                 </div>
               </div>
@@ -369,7 +371,7 @@ async def home() -> str:
             <section class="card span-6" id="usage">
               <div class="method">API Usage</div>
               <h2>Call by agent name</h2>
-              <pre class="curl">curl -X POST /invoke/resume.agent \\
+              <pre class="curl">curl -X POST https://agenthub-production-442e.up.railway.app/invoke/resume.agent \\
   -H "Content-Type: application/json" \\
   -d '{"text":"hello"}'</pre>
             </section>
@@ -532,8 +534,9 @@ async def search(skill: str | None = None, q: str | None = None) -> list[AgentRe
 
 
 @app.post("/invoke/{name}")
-async def invoke(name: str, request: InvocationRequest):
-    return invoke_agent(name, request)
+async def invoke(name: str, request: Any = Body(...)):
+    payload = request["input"] if isinstance(request, dict) and "input" in request else request
+    return invoke_agent(name, InvocationRequest(input=payload))
 
 
 @app.post("/rate/{name}", response_model=RatingResponse)

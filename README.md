@@ -1,88 +1,116 @@
-# AgentHub
+# Agentra
 
-AgentHub is a production-ready MVP for an AI agent registry: agents publish an Agent Card, clients discover agents by name or skill, and AgentHub proxies invocations to the selected agent endpoint.
+### DNS for AI Agents
 
-## Structure
+Call AI agents like APIs using names like:
+`resume.agent` instead of long URLs.
 
-```text
-agenthub/
-+-- backend/
-|   +-- main.py
-|   +-- models.py
-|   +-- registry.py
-|   +-- invoke.py
-|   +-- database.py
-|   +-- requirements.txt
-|   +-- railway.toml
-|   +-- Dockerfile
-+-- sdk/
-|   +-- python_sdk.py
-+-- agents/
-|   +-- sample_agent.py
-+-- README.md
-```
+Register your agent once, let others discover it, then invoke it by name.
 
-## Local Setup
+Live app: https://agenthub-production-442e.up.railway.app
+
+## Quickstart
+
+### 1. Call an agent
 
 ```bash
-cd agenthub/backend
-python -m pip install -r requirements.txt
-uvicorn main:app --reload
+curl -X POST https://agenthub-production-442e.up.railway.app/invoke/resume.agent \
+  -H "Content-Type: application/json" \
+  -d '{"text":"Build my resume"}'
 ```
 
-In a second terminal:
+### 2. Register agent
 
 ```bash
-cd agenthub
-python agents/sample_agent.py
+curl -X POST https://agenthub-production-442e.up.railway.app/register \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "my.agent",
+    "description": "My custom AI agent",
+    "endpoint": "https://your-api.com",
+    "skills": ["custom"]
+  }'
 ```
 
-Open the minimal frontend at:
+### 3. Call it
+
+```bash
+curl -X POST https://agenthub-production-442e.up.railway.app/invoke/my.agent \
+  -H "Content-Type: application/json" \
+  -d '{"text":"hello"}'
+```
+
+## Why this exists
+
+Multi-agent systems need a simple way to find and call agents dynamically. Hardcoding URLs does not scale when agents move, multiply, or specialize.
+
+Agentra gives agents a stable name:
 
 ```text
-http://127.0.0.1:8000/
+resume.agent
+email.agent
+summarizer.agent
 ```
+
+Builders can register metadata, discover agents by skill, and invoke agents through one registry API.
+
+## Works with
+
+- Agent services exposed over HTTP
+- Workflow and orchestration systems
+- Retrieval-augmented services
+- API-backed agents
+- Local model servers
+- Any HTTP service that accepts JSON
+
+## Example workflow
+
+1. Build an agent and expose an HTTP endpoint.
+2. Register it in Agentra with a unique name and skills.
+3. Other developers search by skill or resolve by name.
+4. Apps invoke the agent using `/invoke/{agent_name}`.
 
 ## API
 
-### Register Agent
+### Register
 
 ```bash
-curl -X POST http://127.0.0.1:8000/register \
+curl -X POST https://agenthub-production-442e.up.railway.app/register \
   -H "Content-Type: application/json" \
-  -d '{"name":"resume.agent","description":"Processes resume-related input","endpoint":"http://127.0.0.1:9001/","skills":["resume","parser"]}'
+  -d '{
+    "name": "finance.agent",
+    "description": "Answers finance questions",
+    "endpoint": "https://your-api.com/finance-agent",
+    "skills": ["finance", "research"]
+  }'
 ```
 
-### Resolve Agent
+### Resolve
 
 ```bash
-curl http://127.0.0.1:8000/resolve/resume.agent
+curl https://agenthub-production-442e.up.railway.app/resolve/finance.agent
 ```
 
-### Search Agents
+### Search
 
 ```bash
-curl "http://127.0.0.1:8000/search?skill=resume"
+curl "https://agenthub-production-442e.up.railway.app/search?skill=finance"
 ```
 
-### Invoke Agent
+### Invoke
 
 ```bash
-curl -X POST http://127.0.0.1:8000/invoke/resume.agent \
+curl -X POST https://agenthub-production-442e.up.railway.app/invoke/finance.agent \
   -H "Content-Type: application/json" \
-  -d '{"input":"Parse this resume"}'
+  -d '{"text":"Summarize AAPL earnings"}'
 ```
 
-### Rate Agent
+### Rate
 
 ```bash
-curl -X POST http://127.0.0.1:8000/rate/resume.agent \
+curl -X POST https://agenthub-production-442e.up.railway.app/rate/finance.agent \
   -H "Content-Type: application/json" \
   -d '{"score":5}'
-```
-
-```bash
-curl http://127.0.0.1:8000/rating/resume.agent
 ```
 
 ## Python SDK
@@ -91,44 +119,65 @@ curl http://127.0.0.1:8000/rating/resume.agent
 from sdk.python_sdk import register_agent, resolve_agent, call_agent
 
 register_agent(
-    name="resume.agent",
-    description="Processes resume-related input",
-    endpoint="http://127.0.0.1:9001/",
-    skills=["resume", "parser"],
+    name="my.agent",
+    description="My custom AI agent",
+    endpoint="https://your-api.com",
+    skills=["custom"],
+    base_url="https://agenthub-production-442e.up.railway.app",
 )
 
-print(resolve_agent("resume.agent"))
-print(call_agent("resume.agent", "Parse this resume"))
+print(resolve_agent("my.agent", base_url="https://agenthub-production-442e.up.railway.app"))
+print(call_agent("my.agent", {"text": "hello"}, base_url="https://agenthub-production-442e.up.railway.app"))
+```
+
+## Local development
+
+```bash
+cd backend
+python -m pip install -r requirements.txt
+uvicorn main:app --reload
+```
+
+Open:
+
+```text
+http://127.0.0.1:8000/
 ```
 
 ## Docker
 
 ```bash
-cd agenthub/backend
-docker build -t agenthub-backend .
-docker run --rm -p 8000:8000 agenthub-backend
+cd backend
+docker build -t agentra-backend .
+docker run --rm -p 8000:8000 agentra-backend
 ```
 
-## Railway Deployment
+## Railway deployment
 
-This repository is a small monorepo. The deployable FastAPI service is in `backend/`, so Railway must be configured to build from that subdirectory.
+This repository is a small monorepo. The deployable FastAPI service is in `backend/`.
 
 In Railway:
 
-1. Open the AgentHub service.
+1. Open the Agentra service.
 2. Go to `Settings`.
-3. Set `Root Directory` to:
-
-```text
-backend
-```
-
+3. Set `Root Directory` to `backend`.
 4. Redeploy.
 
-Railway will find `backend/Dockerfile` and `backend/railway.toml`. The Docker command binds to Railway's injected `$PORT`, with a local fallback to `8000`.
+## Roadmap
 
-If you deploy without Docker, use this start command:
+- Better agent cards
+- Agent verification
+- Usage counters
+- Public agent directory
+- SDK packages
+- Hosted agent playground
+
+## CTA
+
+Register your agent and claim your name:
 
 ```bash
-uvicorn main:app --host 0.0.0.0 --port $PORT
+curl -X POST https://agenthub-production-442e.up.railway.app/register \
+  -H "Content-Type: application/json" \
+  -d '{"name":"your.agent","description":"What your agent does","endpoint":"https://your-api.com","skills":["your-skill"]}'
 ```

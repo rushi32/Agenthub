@@ -3,7 +3,7 @@ from typing import Any
 import requests
 
 
-class AgentHubClient:
+class AgentraClient:
     def __init__(self, base_url: str = "http://127.0.0.1:8000") -> None:
         self.base_url = base_url.rstrip("/")
 
@@ -34,12 +34,13 @@ def register_agent(
     skills: list[str],
     base_url: str = "http://127.0.0.1:8000",
 ) -> dict[str, Any]:
-    return AgentHubClient(base_url).register_agent(name, description, endpoint, skills)
+    return AgentraClient(base_url).register_agent(name, description, endpoint, skills)
 
 
 def resolve_agent(name: str, base_url: str = "http://127.0.0.1:8000") -> dict[str, Any]:
-    return AgentHubClient(base_url).resolve_agent(name)
+    return AgentraClient(base_url).resolve_agent(name)
 
 
 def call_agent(name: str, payload: Any, base_url: str = "http://127.0.0.1:8000") -> dict[str, Any]:
-    return AgentHubClient(base_url).call_agent(name, payload)
+    return AgentraClient(base_url).call_agent(name, payload)
+
